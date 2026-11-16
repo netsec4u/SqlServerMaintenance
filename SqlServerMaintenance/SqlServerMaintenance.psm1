@@ -4891,10 +4891,10 @@ function Get-DatabaseRecovery {
 					)
 				}
 
-				if (-not $SkipLogChainCheck -and $DiffBackupHeader.DatabaseBackupLSN -ne $LastBackupHeader.CheckpointLSN) {
+				if (-not $SkipLogChainCheck -and $DiffBackupHeader.DatabaseBackupLSN -ne $LastBackupHeader.DatabaseBackupLSN) {
 					Write-Warning "Diff Backup Name: $(@($DiffBackup.Group.Name)[0])"
 					Write-Warning 'Differential backup chain broken'
-					Write-Warning "Full Backup Checkpoint LSN: $($LastBackupHeader.CheckpointLSN)"
+					Write-Warning "Full Database Backup LSN: $($LastBackupHeader.DatabaseBackupLSN)"
 					Write-Warning "Diff Database Backup LSN: $($DiffBackupHeader.DatabaseBackupLSN)"
 				} else {
 					$LastBackupHeader = $DiffBackupHeader
@@ -8721,7 +8721,7 @@ function Invoke-SqlBackupVerification {
 											)
 										}
 
-										$TargetTransactionLogs = $SqlBackupFiles.where({$_.Extension -eq '.trn' -and $_.BackupDate -ge $FirstFullBackupFile.BackupDate -and $_.BackupDate -le $LastDatabaseBackupFileInfo.LastWriteTimeUtc})
+										$TargetTransactionLogs = $SqlBackupFiles.where({$_.Extension -eq '.trn' -and $_.BackupDate -ge @($FirstFullBackupFile.Group.BackupDate)[0] -and $_.BackupDate -le $LastDatabaseBackupFileInfo.LastWriteTimeUtc})
 
 										if ($TargetTransactionLogs.Count -gt 0) {
 											$BackupFileInfo.Add($($FirstFullBackupFile))
@@ -8730,7 +8730,7 @@ function Invoke-SqlBackupVerification {
 
 											$FirstTransactionLogBackupFile = $TargetTransactionLogs.where({$_.BackupDate -eq $FirstTransactionLogBackup.Minimum})
 
-											$TargetDiffs = $SqlBackupFiles.where({$_.Extension -eq '.dif' -and $_.BackupDate -gt $FirstFullBackupFile.BackupDate -and $_.BackupDate -le $FirstTransactionLogBackupFile.BackupDate })
+											$TargetDiffs = $SqlBackupFiles.where({$_.Extension -eq '.dif' -and $_.BackupDate -gt @($FirstFullBackupFile.Group.BackupDate)[0] -and $_.BackupDate -le $FirstTransactionLogBackupFile.BackupDate })
 
 											$BackupFileInfo.AddRange([SqlServerMaintenance.BackupFileInfo[]]$TargetDiffs)
 											$BackupFileInfo.AddRange([SqlServerMaintenance.BackupFileInfo[]]$TargetTransactionLogs)
@@ -8777,7 +8777,7 @@ function Invoke-SqlBackupVerification {
 													}
 												}
 											} else {
-												$BackupFileInfo.AddRange([SqlServerMaintenance.BackupFileInfo[]]$FirstFullBackupFile)
+												$BackupFileInfo.AddRange([SqlServerMaintenance.BackupFileInfo[]]$FirstFullBackupFile.Group)
 											}
 										}
 										#EndRegion
@@ -17661,8 +17661,8 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # SIG # Begin signature block
 # MIInywYJKoZIhvcNAQcCoIInvDCCJ7gCAQExDzANBglghkgBZQMEAgEFADB5Bgor
 # BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG
-# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCB7kZXl9C6v9ZMm
-# XmmJwCW7SYPtDbv6CbSZvsEP0bApcKCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
+# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCB8fvothQJebnyB
+# jrL7RRkH80kx3NC+5u6rLVhlLljdrqCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
 # 5+/bUOIIQBhaMA0GCSqGSIb3DQEBDAUAMGUxCzAJBgNVBAYTAlVTMRUwEwYDVQQK
 # EwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5jb20xJDAiBgNV
 # BAMTG0RpZ2lDZXJ0IEFzc3VyZWQgSUQgUm9vdCBDQTAeFw0yMjA4MDEwMDAwMDBa
@@ -17842,34 +17842,34 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # Uy5BLjEkMCIGA1UEAxMbQ2VydHVtIENvZGUgU2lnbmluZyAyMDIxIENBAhBDuzRB
 # nypScc4/rofK9qMeMA0GCWCGSAFlAwQCAQUAoIGEMBgGCisGAQQBgjcCAQwxCjAI
 # oAKAAKECgAAwGQYJKoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIB
-# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEILcI7PDhDnfjb/Z42rAr
-# 4t3giOF9uee3vdnzvBJ5/TWeMA0GCSqGSIb3DQEBAQUABIICAIvjjiZxepLvt3d5
-# pFb1IcA5ouso01ngkswhuuiXM7CcuZqMEoTeqPC5gmR2X99095kckex6epAdRvlX
-# DZeSCB4IK6oszbd48nwbFChhvEL9H7ZruFBlauun4hnIM+mqtUlkf5NBZxOSzbAM
-# Dhl/VQMK2lyV2VwmbsCdxXJspuwW7Jx3OSeu6biOm5VxAcqnm0ZMO5OjNGsoHRjq
-# hn3jOsp4avsAKnkG7YpT3lN02n26ZjhUDw4mRL88SOtT8ofOPfRewqiiNKcd5kUt
-# vWuP0IMD8yczVlvUCIu/R8yo1xPnCFkSUCsOtywQZE3G8FkNOHT0YVqhGGaFcRL4
-# UWCsTOTswpxTkUBBwHBWiqRzEJBjXQMk1ALhfm5yAwcbgpZo+2L+AebPXPCxCsr1
-# JqEOlQXJIPrzwszwUdvPSHLsBxbJxW5yuJp0VLCGCZ5NCe0CGyz808wYdWmv94TA
-# t5+mRpE90hPwVrU9pmoUMZH5bQPxCcSx0+vwOocjmlU+K/Acnc/hYVZpZ5ZFIIHC
-# 7iDqTRvUUYrQPBwG0r6YynHopJDX19PW6+laQuEA3PR4KcmuOANhUyiZhv62CADe
-# bU8bqvZ1oQdxUpFphciSGVR53KogJK/QBbZvgq9NaHUXE8Wz5MRwH5L6UtfYFSci
-# MvxoHl4EHRvorwLFXmNGnjuvUXK5oYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
+# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIHyoPRqegZjLosxoloK+
+# s2OMDrq3h0E9ZN99X/pIFqC4MA0GCSqGSIb3DQEBAQUABIICAE9bwspt63HJpc4g
+# r0GpnquFwvhQr3oKuds330RIVPUioVp3KT20yIq7UyPLsHW9zKiaxZ/PBLjU/HVV
+# vxCkk5rpEVobaFJJp/FVEFLa7BgMLa3+0B91ubH5GTu8f/GtzP7vaGDBqYsXfuGr
+# EkYbOMVgz3Ewzaxn8rLvFDgAcCnBzEIl8yWq7ZbzVDlvjz1MMQmF3d1GPd++CcNu
+# c4j7tQeVAqAkL1pDRCnj3GqawjZ9L0Llv2YCs8r9L2NTL87FXyjzGorr3uDoBF2L
+# BfwWIuxlb9VBVyABwb5ZzFNFs83C6t6I7qaI+2gWKqZKgJK2Q36NB007x1ZrkXDH
+# booOkk7i548ZnBskidCVP3nV55aCbMkkCKVsifX7Z1NoJGxe7KrfbKdeyijLAm7U
+# LMXt+yY+1OmClg6g1UmjaqVXRThYa9/FehUD2iXd5BwJNCY4GwTUJUVFtGy9+l2i
+# qblgChgXHzsLVMDrbTJpCkhqEX7lpdWCTecH2a9tAgMoX0AopRDzFolpbsXnhY05
+# Va0T2y1VTkbSq4jqYF9QUNqtQeJognVo49fJxX4exyuhG3xoDOfNmZljZW+sAVC+
+# /Cq2Xc/ICctr5LgBlK1iBrqSAppL6SgQKT3Febwn8KjSpkMmhxZi/n1GQbIzbLui
+# lIgVaiI3QLJSPL+nrctQLjtoamNboYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
 # AgEBMH0waTELMAkGA1UEBhMCVVMxFzAVBgNVBAoTDkRpZ2lDZXJ0LCBJbmMuMUEw
 # PwYDVQQDEzhEaWdpQ2VydCBUcnVzdGVkIEc0IFRpbWVTdGFtcGluZyBSU0E0MDk2
 # IFNIQTI1NiAyMDI1IENBMQIQCE/cM09+RU7bww+P+ZIYNTANBglghkgBZQMEAgEF
 # AKBpMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI2
-# MTExMzAxMTk1MFowLwYJKoZIhvcNAQkEMSIEIGVPgbAax+s9uBPJXtDEkzoaXfXw
-# FwgYQ9vY5n9KgSy0MA0GCSqGSIb3DQEBAQUABIICADyaC+Joiyf4YSY2IKQA8H9u
-# oXAu9SQaKBALKEkU9kp1aemT3j1L0yqsz6awenhH26qCZbPIHJTrrORau1SH98l2
-# t8Mqv8plee4fAwR+/wxNe0+VPovUaV4nKmKC0KaYIdLJ+PjkFiEFGqKkvH0AbDxy
-# zkGxfAlstW5foWeOUMPbr1IDY4FaRafhVkRb6dcLVP+iawD/U/2HbxAtdAnqz7C/
-# 322rmtC3NCJO47/gGoBlkMgJb9i1CriSRnYvizGORefp/x437n556I/ID/76eMMi
-# LvI4x4R7kAazRol5o1/9NS5vHoecZyyu1fVeXGPHMEfKlIqmH16ReF1CsoDECoho
-# E1PyO4qN3plSyvwoq9O1IqSnkX154NtrnJzqPcLn1LsSGFabCnupizXstdHhXu9i
-# mEyiclypphKUTdOHcFrFSoYEwglCXT5gcOLTI2kaUFhv5SwDCs2jd3rbIOqVhK73
-# p5XzjLhrXVzqbPwsXCfzCG5PU+sYcLka6jbJ/3Thyp/a6EW82ldvKRNywj4UbbYN
-# 8n8MVqFOlk5fbwn+OtSc9AUmnZZqJAbyL4JFyqdXj6dMEsBdLGPlIcWtQ5M2coqU
-# fLLY9XNnOyxsCfnTc7+NFVh9I1Xq7x24yzw17fdUtqP6t4HLYQ9sMxJdS8lMRRtp
-# NJ3HrSn2OnSkUtBsa5m7
+# MTExNjAxMTI1MlowLwYJKoZIhvcNAQkEMSIEIBTVq7fwWUr9VYEPyGUlqc1IYoYZ
+# 8MWY9vObArzAhtG1MA0GCSqGSIb3DQEBAQUABIICABZNN7J50d3zwxjeLenChhSU
+# aPWqG/dpb79MWcqBF2vRwY6ddH+DEHN18fKuaBLkKjMgPlSzwW70m2pnAmKqB9qr
+# odu+qy8Vr47lB83HOBMDDaZ0vHb4HXV9KZ9WhxKxpeWbqOEvBc0Di7P+SG07FWPR
+# H+oapnEu7oyIoXoBPfENwMhezR89ql1Vtrr+pY1mZfT4nQ2IsnDTjZt3WaEXXRrd
+# 7H+/0qKjJ3HQKQV/zBz4JaPhXXpJRqedSBLWsw9JHEUHQvXyju1QrA5OEI0cX0z6
+# ygRQ8R/mXlrP8qdFwevaEyUmFbR6UVlb6XKdFW9KJIRxJeImOmbQzlGmCctdnmPu
+# kRY5tZKKhqsSKB9jAj1WpdYkwjlV+HH4XiLDM35ye5lhm7Kbc2zao8I/bCSn+UMg
+# 32fmBkGKbIFj4uR61LCo4Cv6hNK9gYuwsDxNMezu23CkHoCjSaz+lhAdPwcPKVzW
+# xlTiIlGIL0EPwW/jxPQuNaMh/qkER/Hx/KSiZAGLax2J/h4Q24/4g52NeUoPw9I1
+# zFd/D5PGwF+Om4urjn1gv7bjkieQVB+rH2P7exRTmn0Gb6leuXNT+XoVyq6mXeCK
+# Z1GtTQhubk2oOWLojMFHw5cNefB6Fz8CzOZinQLXD189Uz1DyDaN2Mn/WUONjOpE
+# ZNwotRyUWtdVF9gVSKvm
 # SIG # End signature block
