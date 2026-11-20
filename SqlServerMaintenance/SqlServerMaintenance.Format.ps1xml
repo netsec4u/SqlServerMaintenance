@@ -1771,18 +1771,23 @@
 						<Alignment>left</Alignment>
 					</TableColumnHeader>
 					<TableColumnHeader>
-						<Label>Pages</Label>
+						<Label>Backup Type</Label>
 						<Width>16</Width>
 						<Alignment>left</Alignment>
 					</TableColumnHeader>
 					<TableColumnHeader>
+						<Label>Pages</Label>
+						<Width>12</Width>
+						<Alignment>left</Alignment>
+					</TableColumnHeader>
+					<TableColumnHeader>
 						<Label>Seconds</Label>
-						<Width>10</Width>
+						<Width>12</Width>
 						<Alignment>left</Alignment>
 					</TableColumnHeader>
 					<TableColumnHeader>
 						<Label>MB/sec</Label>
-						<Width>10</Width>
+						<Width>12</Width>
 						<Alignment>left</Alignment>
 					</TableColumnHeader>
 				</TableHeaders>
@@ -1791,6 +1796,10 @@
 						<TableColumnItems>
 							<TableColumnItem>
 								<PropertyName>DatabaseName</PropertyName>
+								<Alignment>left</Alignment>
+							</TableColumnItem>
+							<TableColumnItem>
+								<PropertyName>BackupType</PropertyName>
 								<Alignment>left</Alignment>
 							</TableColumnItem>
 							<TableColumnItem>
@@ -2056,8 +2065,8 @@
 <!-- SIG # Begin signature block -->
 <!-- MIInywYJKoZIhvcNAQcCoIInvDCCJ7gCAQExDzANBglghkgBZQMEAgEFADB5Bgor -->
 <!-- BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG -->
-<!-- KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCDuRpKdBabM86Az -->
-<!-- E6cRxhXfu4ISZaqwYJ5cQHsajx7yvKCCINswggWNMIIEdaADAgECAhAOmxiO+dAt -->
+<!-- KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCDH3oLMjbbz6jOG -->
+<!-- 4lFSFCp9aNIHszRZityQUOe9CcoAxqCCINswggWNMIIEdaADAgECAhAOmxiO+dAt -->
 <!-- 5+/bUOIIQBhaMA0GCSqGSIb3DQEBDAUAMGUxCzAJBgNVBAYTAlVTMRUwEwYDVQQK -->
 <!-- EwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5jb20xJDAiBgNV -->
 <!-- BAMTG0RpZ2lDZXJ0IEFzc3VyZWQgSUQgUm9vdCBDQTAeFw0yMjA4MDEwMDAwMDBa -->
@@ -2237,34 +2246,34 @@
 <!-- Uy5BLjEkMCIGA1UEAxMbQ2VydHVtIENvZGUgU2lnbmluZyAyMDIxIENBAhBDuzRB -->
 <!-- nypScc4/rofK9qMeMA0GCWCGSAFlAwQCAQUAoIGEMBgGCisGAQQBgjcCAQwxCjAI -->
 <!-- oAKAAKECgAAwGQYJKoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIB -->
-<!-- CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIG/UKIB1PCf5t3f8z+KW -->
-<!-- xQWgMJ/KMJC0E8N/OOOIz/JeMA0GCSqGSIb3DQEBAQUABIICAC6EsSYHeaz25H22 -->
-<!-- /d35PfqCQku6jPXTwuXKtAltw5uJPdR/S5HikCuMT9SzpMZEw0qQwf7VE67W7/Qp -->
-<!-- qrhJho01jfkiVuSru+uXgivefzOx9/crvtxkKZHkuXHegsk1fjVgEuUc4cPI5/WV -->
-<!-- 65eK5052JoSAEtAG9AypbgbNyB2yk5Qekb4YZ244Gw90H+L2kZomCiTlyykSYjAW -->
-<!-- cUL7m6V97y3Gj1HAtn0qGsf9mdnNfOy0LmlzYqe4FMHpcGK1tyqqmMe4EPdRmtB7 -->
-<!-- 3/ygWEdu8oWTmvI4NcUChEV8a+z4xRAVtuUW5T4G7iFeWv6eIkfots+Sim9raU9K -->
-<!-- cw3mB7sW0PrfGbNjxtYR70Y2eRMxg+xyWCD6Tf7J1j5M+n1pVFT/bjRtEsr7/+Oq -->
-<!-- Z3SC9zOGg0yvYNQ0e1MQSGlWc8eehapK57DjyHQZ2gr2V0UswfcOiIgfjdbrHVse -->
-<!-- UihWbWzM9xuUMrjx2Fa3s0mX+dl/KHytsZozkEvpK1x4lrWiofyR6YzUu5U4gq6c -->
-<!-- BORRSGUHvPnM6MidmZi8Q9cTWcT7NwVV0QJcnxOBOV6ja73c1qfVEPl0+BEmwTP2 -->
-<!-- Z84W6fwHrDfULdRuA7tR5aYP/PgFluNvxV1eaWHQA1Ui+O2TnSBDIu1iL7n12XrN -->
-<!-- pFzxJt2vcf6l9wacO/8kobTEu8zAoYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP -->
+<!-- CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIEAJ94Z3cQSw6M3WcWGH -->
+<!-- 8/EBBQX31u3Js1ZaJQukPqLsMA0GCSqGSIb3DQEBAQUABIICAIyMq4bgYPcDDMvC -->
+<!-- na7r3yheUcxz8vgD+ceyY9XiHXMJPoQOclMtjlcG4pPaoif3ZutbNAcfTs8bTSe+ -->
+<!-- 4xW0gwzm2E2P4ECJtcsUXok9bQ/WzX3DDxC+mTQ5rtgfqqlUuF0bXuqrEF/zz2is -->
+<!-- cfOiIYQ36M/IH5Pm32JMFBWg2b/Ft1LMAPQdOSjeuyo+0jVwEUmnS8uuWv7ECsrA -->
+<!-- kPSNm7lujuucguwxRYF2ZTA19xtd5QPJuUC1YdCG2r+I+bKGNIoRILCZAcZAs0OE -->
+<!-- UOXLynf8mJLeBsO8LZD7kcDlohblfzLpzYJeopIH9H6NvR8U1yr5kBxfDAT0fI9x -->
+<!-- W2zBQeO8FalcDe5DTSBwLOq1dfnKqN39ndOYqehKg5B9VBpfE9bAv9XXAJTn/Xan -->
+<!-- sJebIX45H4wIKCwAF+6vD8IIJb5qJJu+Weesrok7i8RsI5XnyvXeAex1wUKIhvUJ -->
+<!-- dPV1ztbkxTi6YrDzfuHZpWl8R9JKLfk1rmP9oBTY3IYnURvKaKj7PdvYlFkHJFfK -->
+<!-- u4ekwrY5ri1Ax8mKS5CQujIWNz6QyWUkSHHsvx1TA2Ti5wHAu2SCkIvLxzmEJMgq -->
+<!-- pQ5GucE2ds56zzGbAg9ySA3tN1RsNqZitWP709f7wK9NTYJXL4u0VblBcaMDwZnh -->
+<!-- vT989zugKVr0qBKY5RZaHN9j+arkoYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP -->
 <!-- AgEBMH0waTELMAkGA1UEBhMCVVMxFzAVBgNVBAoTDkRpZ2lDZXJ0LCBJbmMuMUEw -->
 <!-- PwYDVQQDEzhEaWdpQ2VydCBUcnVzdGVkIEc0IFRpbWVTdGFtcGluZyBSU0E0MDk2 -->
 <!-- IFNIQTI1NiAyMDI1IENBMQIQCE/cM09+RU7bww+P+ZIYNTANBglghkgBZQMEAgEF -->
 <!-- AKBpMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI2 -->
-<!-- MTExNjAxMTI1MFowLwYJKoZIhvcNAQkEMSIEIGDgDkcwvlAMJValyHnBpFDtv3sf -->
-<!-- zRKMDkVFjbtHHW+6MA0GCSqGSIb3DQEBAQUABIICAJVJfwPMQe34gN94gpZ3q9rv -->
-<!-- u8/Ozs8QDDS+EpTqWeGiHtmWz6GfMlwiNh4DtUkwWseJgSyu2FD3kqKQ4lengUY6 -->
-<!-- NUZ1+20SDDwqIC4xm+/Ll8ukgwbCb1gB6e39XtL0bvCqH3+C3lol7tjtC/v28SoY -->
-<!-- Nfx2xCJR9wB3EtTV5vCB8RgfW4+4glAbCQMPEtWfKfmIwOpYbGMSNToVNuC9Zypn -->
-<!-- lZSf220F0GiEU2jmoD9+Zld/4O6MWPZk9ygOZVPf40J/229dD6P+wo2D//mNSTIb -->
-<!-- 5XkoxUb72IQkYck88HyDUI3nhblBSlbJaJZqhgkzi1sWfD0bl7Bpy1ecX3CKXWuC -->
-<!-- Me2CL46ibRj0PONbWkuAciv5hCRRgw4pPDBFCZveKzUOb+L5lzRr9PU81nEVvFjO -->
-<!-- 0HZ1Gz0I3FarohmiJubUyBl31POfRqpuz+cTV7AUweVOq3xBltVcQg/Sm4UB/VCV -->
-<!-- xVe9O4hobHWuOCrxN8VsYfBznNeS3qc7v9kjoOo8agX2e3gvPbL2t3Hrv3NOvLkw -->
-<!-- FPeYQMULdYqlgO3i2L7OkdeLadfTCcXw953DMlij2W0Tyx55YF9bEAXe1ZLdITnA -->
-<!-- FFC2LMl9+RaSZAkR02tAsgtr6e4BhSab2UBeULlWCh4/GzMxn5xQ0Rk4PSM/y92G -->
-<!-- 8deR4MUe38v7hVHQpAfi -->
+<!-- MTEyMDIwNTQ0MVowLwYJKoZIhvcNAQkEMSIEIIlcWGVkI0gR/1seFMoJGYoZKzSJ -->
+<!-- ho9p3zEJ1Flj3mGqMA0GCSqGSIb3DQEBAQUABIICAEDaSXXej6Vvy2R3eUcnEdhG -->
+<!-- bEUURXvYvWHDmvAgkU4RrI10XV6MnVt8VYRgg5HeYf2Je1zYAbhT4IrCGVmztTke -->
+<!-- BhQL4NM0hx0TZl9uLOyBmrGkSy3E/wWhBr6y424BtwfvaP/Q4gL3XFa3JVTAuggO -->
+<!-- trfTtNHEuHz+iIdN/Z2n2+D++7O2xgJrn9BMS9NBFkW1sgKKKN/ILBmXoZtqeYnc -->
+<!-- UMnLZ24XJ56gNWXMsbf4O9xHLw+ewCNZXAbzKUebx+YQFrmzK+jCpkt1OokLC2h7 -->
+<!-- MSKTkIVLlGOkCLFCh4xWSynOQgxDsyZA+e7Pe43kRLqzjbbHQSFEc/UIaMlmL9p9 -->
+<!-- Rj5i0sl9GA8b4wEJsxdoblu+mQ7cNR4Mkrx90Z0oWjXI/V1F5FC7mFImydlWpjEL -->
+<!-- 9NuDWeNCEdyIJUCZEtEUTj20fNlRoLV9zoTz8YUXZcV4j+elnyMFa3fz7F9Vh5DR -->
+<!-- jExmjGm4A3yWDJVy/FM4yrrUYYtXLW4Qscfrw3AovFc03RdCOKBALqivUcRMSUnv -->
+<!-- 1i2ziaZPsBssFzv2xdAJjzFfE4PydwD0zN6JVq2LDiRlLtgv4jBshWKjv1KlDeMq -->
+<!-- Ae12gTQmpsaUpKNttMRKaBkTSCsToayL8ZJTRXGcCu8KMsy5OBFpqaYvJy5eT/wN -->
+<!-- Y4/YeJcEwfemaRP5Fo/M -->
 <!-- SIG # End signature block -->

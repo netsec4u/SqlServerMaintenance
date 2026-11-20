@@ -516,6 +516,7 @@ namespace SqlServerMaintenance
 	public class Backup
 	{
 		public string DatabaseName;
+		public string BackupType;
 		public int Pages;
 		public decimal seconds;
 		public decimal MBPerSecond;
@@ -8724,7 +8725,7 @@ function Invoke-SqlBackupVerification {
 										$TargetTransactionLogs = $SqlBackupFiles.where({$_.Extension -eq '.trn' -and $_.BackupDate -ge @($FirstFullBackupFile.Group.BackupDate)[0] -and $_.BackupDate -le $LastDatabaseBackupFileInfo.LastWriteTimeUtc})
 
 										if ($TargetTransactionLogs.Count -gt 0) {
-											$BackupFileInfo.Add($($FirstFullBackupFile))
+											$BackupFileInfo.AddRange([SqlServerMaintenance.BackupFileInfo[]]$FirstFullBackupFile.Group)
 
 											$FirstTransactionLogBackup = $TargetTransactionLogs | Measure-Object -Property BackupDate -Minimum
 
@@ -9731,7 +9732,7 @@ function Invoke-SqlInstanceBackup {
 				SELECT TOP(1) backup_set_id
 				,	backup_finish_date
 				FROM msdb.dbo.backupset
-				WHERE type = 'D'
+				WHERE type IN ('D', 'F')
 					AND is_copy_only = 0
 					AND server_name = @@SERVERNAME
 					AND database_guid = s.database_guid
@@ -9740,7 +9741,7 @@ function Invoke-SqlInstanceBackup {
 			OUTER APPLY (
 				SELECT TOP(1) *
 				FROM msdb.dbo.restorehistory
-				WHERE restore_type = 'D'
+				WHERE restore_type IN ('D', 'F', 'G')
 					AND destination_database_name = DB_NAME(s.database_id)
 					AND replace = 1
 				ORDER BY restore_date DESC
@@ -9937,7 +9938,7 @@ function Invoke-SqlInstanceBackup {
 										Write-Warning 'Full backup required before transaction log backup can be performed.  A full backup will be performed.'
 
 										[BackupType]$EffectiveBackupType = 'Full'
-									} elseif ($Database.LastBackupDate -ne '0001-01-01 00:00:00') {
+									} elseif ($Database.LastBackupDate -eq '0001-01-01 00:00:00') {
 										Write-Warning 'Backup chain has been broken.  A full backup will be performed.'
 
 										[BackupType]$EffectiveBackupType = 'Full'
@@ -9945,7 +9946,7 @@ function Invoke-SqlInstanceBackup {
 										[BackupType]$EffectiveBackupType = 'Log'
 									}
 								} else {
-									if ($Database.LastBackupDate -ne '0001-01-01 00:00:00') {
+									if ($Database.LastBackupDate -eq '0001-01-01 00:00:00') {
 										Write-Warning 'Backup chain has been broken.  A full backup will be performed.'
 
 										[BackupType]$EffectiveBackupType = 'Full'
@@ -10097,6 +10098,7 @@ function Invoke-SqlInstanceBackup {
 						$Backup = [SqlServerMaintenance.Backup]::New()
 
 						$Backup.DatabaseName = $Database.Name
+						$Backup.BackupType = $BackupParameters.BackupType
 						$Backup.Pages = $Result.Pages
 						$Backup.Seconds = $Result.Seconds
 						$Backup.MBPerSecond = $Result.MBPerSecond
@@ -17661,8 +17663,8 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # SIG # Begin signature block
 # MIInywYJKoZIhvcNAQcCoIInvDCCJ7gCAQExDzANBglghkgBZQMEAgEFADB5Bgor
 # BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG
-# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCB8fvothQJebnyB
-# jrL7RRkH80kx3NC+5u6rLVhlLljdrqCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
+# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCDPUPYPmdB1ZCXl
+# uKQARivNq2dC3vzXHy2qs6GbyJIiPaCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
 # 5+/bUOIIQBhaMA0GCSqGSIb3DQEBDAUAMGUxCzAJBgNVBAYTAlVTMRUwEwYDVQQK
 # EwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5jb20xJDAiBgNV
 # BAMTG0RpZ2lDZXJ0IEFzc3VyZWQgSUQgUm9vdCBDQTAeFw0yMjA4MDEwMDAwMDBa
@@ -17842,34 +17844,34 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # Uy5BLjEkMCIGA1UEAxMbQ2VydHVtIENvZGUgU2lnbmluZyAyMDIxIENBAhBDuzRB
 # nypScc4/rofK9qMeMA0GCWCGSAFlAwQCAQUAoIGEMBgGCisGAQQBgjcCAQwxCjAI
 # oAKAAKECgAAwGQYJKoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIB
-# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIHyoPRqegZjLosxoloK+
-# s2OMDrq3h0E9ZN99X/pIFqC4MA0GCSqGSIb3DQEBAQUABIICAE9bwspt63HJpc4g
-# r0GpnquFwvhQr3oKuds330RIVPUioVp3KT20yIq7UyPLsHW9zKiaxZ/PBLjU/HVV
-# vxCkk5rpEVobaFJJp/FVEFLa7BgMLa3+0B91ubH5GTu8f/GtzP7vaGDBqYsXfuGr
-# EkYbOMVgz3Ewzaxn8rLvFDgAcCnBzEIl8yWq7ZbzVDlvjz1MMQmF3d1GPd++CcNu
-# c4j7tQeVAqAkL1pDRCnj3GqawjZ9L0Llv2YCs8r9L2NTL87FXyjzGorr3uDoBF2L
-# BfwWIuxlb9VBVyABwb5ZzFNFs83C6t6I7qaI+2gWKqZKgJK2Q36NB007x1ZrkXDH
-# booOkk7i548ZnBskidCVP3nV55aCbMkkCKVsifX7Z1NoJGxe7KrfbKdeyijLAm7U
-# LMXt+yY+1OmClg6g1UmjaqVXRThYa9/FehUD2iXd5BwJNCY4GwTUJUVFtGy9+l2i
-# qblgChgXHzsLVMDrbTJpCkhqEX7lpdWCTecH2a9tAgMoX0AopRDzFolpbsXnhY05
-# Va0T2y1VTkbSq4jqYF9QUNqtQeJognVo49fJxX4exyuhG3xoDOfNmZljZW+sAVC+
-# /Cq2Xc/ICctr5LgBlK1iBrqSAppL6SgQKT3Febwn8KjSpkMmhxZi/n1GQbIzbLui
-# lIgVaiI3QLJSPL+nrctQLjtoamNboYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
+# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEINgDs5MFuhKkR5amKMqV
+# NXSXMX+HEFtBh0pIK5NnNEhqMA0GCSqGSIb3DQEBAQUABIICADoHVpXzRL1o6/C0
+# KEllxAJxs/7J4FKVMQnM1Fb6FYo1p+Slko0gVkE9BvfXlJ/NpaysdVhdminNdwMR
+# K+vXVex9zAKiwjG7dzuVp2Fd7Aa/EM0WTuQlDLEdyMV2UjaH1tgF0AYtfMncHTIx
+# NuKeh3iY2iIlU9nYOHuQT3auSIZhy8pqDGheX4bLqz2ZklOLlMBkJDGauMyb/rZr
+# vUNivz0xfyvDGZmHLli6PcYdwiHGLdQ5giqhNoAqj1Ad2Fhk2K+xko8/VOkPFA0/
+# 5dyrzxEhhvP9T4T/rsbUwqZXnnJS7dXLy/5q2bznkpKYw4o0RibVABETTBU/Nt5T
+# oniv2I9bsjqu9Tnuo3YMl7RIOzg+roe0ldRRGGuMLqLuUpWkQnM1Vq0Zs1jU98NA
+# bYuFJX6lHu0u/DEbiOeCnTSrp27oP7cbwBNnduIsqyJKMtxUVGOEU1hICF5EGfUF
+# ylX20ekBB/2Iq5nuB4cS8ZpUdhaKkVZwQLucwTqVj9tzRpxCEFWmzxqWGX59byvt
+# oAvxGls/RrBeMWNFlfaoByPWjTZIT0dEM2A4AtI050KhmsilVWf0od2FZ72yUqeQ
+# /T88V9nUAind3/MLCOC74AJlh/U6Jq/xwiI45lWRbd8sY668Dag6wSoKYUeVEgAW
+# AYcU6IqjHyWMtNdm4q1VTBDKJcOpoYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
 # AgEBMH0waTELMAkGA1UEBhMCVVMxFzAVBgNVBAoTDkRpZ2lDZXJ0LCBJbmMuMUEw
 # PwYDVQQDEzhEaWdpQ2VydCBUcnVzdGVkIEc0IFRpbWVTdGFtcGluZyBSU0E0MDk2
 # IFNIQTI1NiAyMDI1IENBMQIQCE/cM09+RU7bww+P+ZIYNTANBglghkgBZQMEAgEF
 # AKBpMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI2
-# MTExNjAxMTI1MlowLwYJKoZIhvcNAQkEMSIEIBTVq7fwWUr9VYEPyGUlqc1IYoYZ
-# 8MWY9vObArzAhtG1MA0GCSqGSIb3DQEBAQUABIICABZNN7J50d3zwxjeLenChhSU
-# aPWqG/dpb79MWcqBF2vRwY6ddH+DEHN18fKuaBLkKjMgPlSzwW70m2pnAmKqB9qr
-# odu+qy8Vr47lB83HOBMDDaZ0vHb4HXV9KZ9WhxKxpeWbqOEvBc0Di7P+SG07FWPR
-# H+oapnEu7oyIoXoBPfENwMhezR89ql1Vtrr+pY1mZfT4nQ2IsnDTjZt3WaEXXRrd
-# 7H+/0qKjJ3HQKQV/zBz4JaPhXXpJRqedSBLWsw9JHEUHQvXyju1QrA5OEI0cX0z6
-# ygRQ8R/mXlrP8qdFwevaEyUmFbR6UVlb6XKdFW9KJIRxJeImOmbQzlGmCctdnmPu
-# kRY5tZKKhqsSKB9jAj1WpdYkwjlV+HH4XiLDM35ye5lhm7Kbc2zao8I/bCSn+UMg
-# 32fmBkGKbIFj4uR61LCo4Cv6hNK9gYuwsDxNMezu23CkHoCjSaz+lhAdPwcPKVzW
-# xlTiIlGIL0EPwW/jxPQuNaMh/qkER/Hx/KSiZAGLax2J/h4Q24/4g52NeUoPw9I1
-# zFd/D5PGwF+Om4urjn1gv7bjkieQVB+rH2P7exRTmn0Gb6leuXNT+XoVyq6mXeCK
-# Z1GtTQhubk2oOWLojMFHw5cNefB6Fz8CzOZinQLXD189Uz1DyDaN2Mn/WUONjOpE
-# ZNwotRyUWtdVF9gVSKvm
+# MTEyMDIwNTQ0NFowLwYJKoZIhvcNAQkEMSIEIC9h/YK8HNY3727n8OxVyb+sPq3g
+# S5GfDicgaQEvCB1SMA0GCSqGSIb3DQEBAQUABIICAEpB8UX/2SZp0EXqrQ0N/ekY
+# Km23PNmq+oPUig+jopi/LaWoDaoN3m0lyNUfgCPN9BNXsNFnK1G4S9QxeOryHRbY
+# UhOxEyPFCHSyOX0NVrk3yaYkMLXw5bwn//TaDsP26XNJSqPcnw1G81sSP1pEpTJp
+# B4nF5BcsiKtMzKI8y0gtFfCo/6ODWKZBGdrupelT1ST5P2dMzyIzWX+g8Td1y7JY
+# ExnizvAB+Uwrppz9lP8vLqqnBsyDSs2whkqaHkkrhQFd0TiQOUmV5apnkjiEazBD
+# kxkGzqw5luDPx07LezJBvSqrqC746i1IRjSVUYxZ/i9yRhcRdMpAjrVD3sfBnjXI
+# ta3A3BKiHjUlsSQ655f+V2At+Auwc8slhcHDtRPktFA/sj2vaZlo6OXlSuE3ts2M
+# +eutJHwEv403VzdY4N5nc+RBg+DxkME9UdQbQl7rZ8WlI1NAP8zKG1Qd6WqAmpiT
+# BtLaUCOTxJ10OahtoMA2RcphB1PK9cID02R0RmnfC2xvVWeweEAMQwfyZqEQyiKn
+# y+3oqotSX5oKZkQuVJE9kCgCyfk7XN2fuhxoh7h9+i54pEl2Mx0mXzvZVAYtTjT0
+# z8ndVf0dB+e9l0P8Zvscyrb/NbdCcOVu7CrPx7/ER5TER24SYSkwGWMxKyXG6djB
+# DLwXZGU2qoNCT/t6WSg8
 # SIG # End signature block
