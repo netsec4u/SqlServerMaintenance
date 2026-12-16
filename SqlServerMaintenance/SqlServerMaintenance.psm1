@@ -5463,7 +5463,8 @@ function Get-LSPrimaryDatabase {
 
 			$DataTable = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-			foreach ($Row in $DataTable) {
+
+			foreach ($Row in $DataTable[0]) {
 				$Output = [SqlServerMaintenance.SqlLogShippingPrimary]::New()
 
 				foreach ($ColumnName in $DataTable.Columns.ColumnName) {
@@ -5583,7 +5584,7 @@ function Get-LSSecondaryDatabase {
 
 			$DataTable = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-			foreach ($Row in $DataTable) {
+			foreach ($Row in $DataTable[0]) {
 				$Output = [SqlServerMaintenance.SqlLogShippingSecondary]::New()
 
 				foreach ($ColumnName in $DataTable.Columns.ColumnName) {
@@ -6135,7 +6136,7 @@ function Get-SqlInstanceDataFileUsage {
 												$Legend.Legend.FontColor = [ScottPlot.Color]::FromHex('#1E90FF')
 												$Legend.Legend.Orientation = [ScottPlot.Orientation]::Horizontal
 												$Legend.Legend.InterItemPadding = 32
-#												$Legend.Legend.Padding = [ScottPlot.PixelPadding]::New(0, 0, 0, 16)
+												# $Legend.Legend.Padding = [ScottPlot.PixelPadding]::New(0, 0, 0, 16)
 												#EndRegion
 
 												#Region X Axes
@@ -6235,8 +6236,6 @@ function Get-SqlInstanceDataFileUsage {
 											}
 											#EndRegion
 
-											$DataView.Dispose()
-
 											if ($SampleCount -ge $MinimumSamples) {
 												$MailAttachment = Format-MailAttachment -FileName 'graph.png' -FileStream $MemoryStream -Inline
 											}
@@ -6309,6 +6308,11 @@ function Get-SqlInstanceDataFileUsage {
 
 									Send-MailToolMessage @MailMessageParameters
 								}
+							}
+						}
+						finally {
+							if (Test-Path -Path Variable:DataView) {
+								$DataView.Dispose()
 							}
 						}
 					}
@@ -6778,7 +6782,7 @@ function Get-SqlInstanceLogFileVLFCount {
 
 			$HighVLFDataTable = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-			foreach ($Row in $HighVLFDataTable) {
+			foreach ($Row in $HighVLFDataTable[0]) {
 				try {
 					if ($Row.AdjustedVLFCount -gt $VLFCountThreshold) {
 						$SummaryItem = [ordered]@{
@@ -7255,7 +7259,7 @@ function Get-SqlInstanceTDEStatus {
 
 			$TDEStatusDataTable = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-			foreach ($Row in $TDEStatusDataTable.Rows) {
+			foreach ($Row in $TDEStatusDataTable[0].Rows) {
 				$Output = [SqlServerMaintenance.TransparentDataEncryptionStatus]::New()
 
 				foreach ($ColumnName in $TDEStatusDataTable.Columns.ColumnName) {
@@ -7925,12 +7929,12 @@ function Invoke-LogShipping {
 				'SqlConnection' = $SqlConnection
 				'DatabaseName' = 'msdb'
 				'SqlCommandText' = $Query_LogShipping
-				'OutputAs' = 'DataTable'
+				'OutputAs' = 'DataRow'
 			}
 
 			$LogShippingDatabases = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-			if ($LogShippingDatabases.Rows.Count -gt 0) {
+			if ($LogShippingDatabases.Count -gt 0) {
 				$ServerName = $LogShippingDatabases[0].ServerName
 			} else {
 				$ServerName = [System.Net.Dns]::GetHostName()
@@ -8682,7 +8686,7 @@ function Invoke-SqlBackupVerification {
 
 									$LastLogBackupTest = Get-SqlClientDataSet @SqlClientDataSetParameters
 
-									if (@($LastLogBackupTest).Count -eq 0) {
+									if ($LastLogBackupTest.Count -eq 0) {
 										#Region SimpleRecovery or New Untested Database
 										$FullBackups = $SqlBackupFiles.where({$_.Extension -eq '.bak'}) | Sort-Object -Property BackupDate
 
@@ -9069,7 +9073,7 @@ function Invoke-SqlBackupVerification {
 										$OrphanedBackups.AddRange([SqlServerMaintenance.BackupFileInfo[]]$OrphanedDiffBackups)
 									}
 
-									if ($null -ne $LastLogBackupTest) {
+									if ($LastLogBackupTest.Count -gt 0) {
 										if ($LastLogBackupTest.TestStatus -eq 'F') {
 											$OrphanedBackups.AddRange([SqlServerMaintenance.BackupFileInfo[]]$SqlBackupFiles.where({$_.FullName -NotIn $BackupFileInfo.FullName -and $_.BackupDate -gt $LastLogBackupTest.BackupDateTime -and $_.BackupDate -lt $NextBackup.Group.BackupDate}))
 										}
@@ -9811,7 +9815,7 @@ function Invoke-SqlInstanceBackup {
 
 			$RecoveryStatusDataTable = Invoke-RetryScriptBlock -ScriptBlock $RecoveryStatusScriptBlock -Arguments @($SmoServerObject.Databases['master'], $Query_DatabaseRecoveryStatus)
 
-			foreach ($Database in $Databases) {
+			:DatabaseLoop foreach ($Database in $Databases) {
 				Write-Verbose "$($Database.Name)"
 
 				try {
@@ -9862,7 +9866,7 @@ function Invoke-SqlInstanceBackup {
 							} elseif ($Database.ReadOnly) {
 								Write-Warning 'Database is read-only. Differential will not be performed.'
 
-								continue
+								continue DatabaseLoop
 							} else {
 								$ModifiedDataTable = $($Database.ExecuteWithResults($Query_Modified)).Tables[0]
 
@@ -14326,7 +14330,7 @@ function Remove-LogShippedDatabase {
 			$SqlClientDataSetParameters = @{
 				'SqlConnection' = $SecondarySmoServer.ConnectionContext.SqlConnectionObject
 				'SqlCommandText' = $SqlCommandText
-				'OutputAs' = 'DataTable'
+				'OutputAs' = 'DataRow'
 			}
 
 			$StagingFolderResults = Get-SqlClientDataSet @SqlClientDataSetParameters
@@ -14338,7 +14342,7 @@ function Remove-LogShippedDatabase {
 			}
 
 			if (-not $ConfigurationOnly) {
-				if ($StagingFolderResults.Rows.Count -eq 0) {
+				if ($StagingFolderResults.Count -eq 0) {
 					Write-Warning 'Unable to retrieve staging folder path.  Staging folder must be removed manually.'
 				} else {
 					if ($PSCmdlet.ShouldProcess($StagingFolderResults.StagingFolder, 'Remove Staging Folder')) {
@@ -14426,10 +14430,6 @@ function Remove-LogShippedDatabase {
 			throw $_
 		}
 		finally {
-			if (Test-Path -Path Variable:\StagingFolderResults) {
-				$StagingFolderResults.Dispose()
-			}
-
 			if ($PSCmdlet.ParameterSetName -in $ServerInstanceParameterSets) {
 				if (Test-Path -Path Variable:\PrimarySmoServer) {
 					if ($PrimarySmoServer -is [Microsoft.SqlServer.Management.Smo.Server]) {
@@ -17663,8 +17663,8 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # SIG # Begin signature block
 # MIInywYJKoZIhvcNAQcCoIInvDCCJ7gCAQExDzANBglghkgBZQMEAgEFADB5Bgor
 # BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG
-# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCDPUPYPmdB1ZCXl
-# uKQARivNq2dC3vzXHy2qs6GbyJIiPaCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
+# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCD/WhKWM0LWQ+kX
+# N3+nUlPOyQpH7z2qTS2rrFcnNbnj1KCCINswggWNMIIEdaADAgECAhAOmxiO+dAt
 # 5+/bUOIIQBhaMA0GCSqGSIb3DQEBDAUAMGUxCzAJBgNVBAYTAlVTMRUwEwYDVQQK
 # EwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5jb20xJDAiBgNV
 # BAMTG0RpZ2lDZXJ0IEFzc3VyZWQgSUQgUm9vdCBDQTAeFw0yMjA4MDEwMDAwMDBa
@@ -17844,34 +17844,34 @@ Export-ModuleMember	-Alias New-SqlDatabaseSnapshot
 # Uy5BLjEkMCIGA1UEAxMbQ2VydHVtIENvZGUgU2lnbmluZyAyMDIxIENBAhBDuzRB
 # nypScc4/rofK9qMeMA0GCWCGSAFlAwQCAQUAoIGEMBgGCisGAQQBgjcCAQwxCjAI
 # oAKAAKECgAAwGQYJKoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIB
-# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEINgDs5MFuhKkR5amKMqV
-# NXSXMX+HEFtBh0pIK5NnNEhqMA0GCSqGSIb3DQEBAQUABIICADoHVpXzRL1o6/C0
-# KEllxAJxs/7J4FKVMQnM1Fb6FYo1p+Slko0gVkE9BvfXlJ/NpaysdVhdminNdwMR
-# K+vXVex9zAKiwjG7dzuVp2Fd7Aa/EM0WTuQlDLEdyMV2UjaH1tgF0AYtfMncHTIx
-# NuKeh3iY2iIlU9nYOHuQT3auSIZhy8pqDGheX4bLqz2ZklOLlMBkJDGauMyb/rZr
-# vUNivz0xfyvDGZmHLli6PcYdwiHGLdQ5giqhNoAqj1Ad2Fhk2K+xko8/VOkPFA0/
-# 5dyrzxEhhvP9T4T/rsbUwqZXnnJS7dXLy/5q2bznkpKYw4o0RibVABETTBU/Nt5T
-# oniv2I9bsjqu9Tnuo3YMl7RIOzg+roe0ldRRGGuMLqLuUpWkQnM1Vq0Zs1jU98NA
-# bYuFJX6lHu0u/DEbiOeCnTSrp27oP7cbwBNnduIsqyJKMtxUVGOEU1hICF5EGfUF
-# ylX20ekBB/2Iq5nuB4cS8ZpUdhaKkVZwQLucwTqVj9tzRpxCEFWmzxqWGX59byvt
-# oAvxGls/RrBeMWNFlfaoByPWjTZIT0dEM2A4AtI050KhmsilVWf0od2FZ72yUqeQ
-# /T88V9nUAind3/MLCOC74AJlh/U6Jq/xwiI45lWRbd8sY668Dag6wSoKYUeVEgAW
-# AYcU6IqjHyWMtNdm4q1VTBDKJcOpoYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
+# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIPdLNEa2GIoUUcFuPpdk
+# JNz79k+rygQ7cpRG9zSKtBpQMA0GCSqGSIb3DQEBAQUABIICADc0kxHTOrDQFQ84
+# BFYV2/PUYpTjfiaUZodCIhXOvEihby85as6TqmAC17Qry9h+UbyavXcah3vukG4Z
+# KVRV2MFj/SrF0MXH9CAVP2FZI70Fe7Tu2QzhzmS+s0AChgOv77CF62xXASafxV/f
+# y7jihJdPgsFh8WEUVfpP52TdPpZ7xV1LT6t68OKNlxYVojtFjqA6h+QPHcNk+WTm
+# cITP3DdQD9P8zt6J7DNFhamF953EMfpcTcy88FpQuChUEtIJ4rQy5DnMakV8WU3c
+# pJccUevwYDijB5te/KTfB+B+Q9AsrTyvJHDSc3PmDE4o4J1P4NdC5kTOpDbC9J/F
+# gDlQK/YvhcpbNVJNHjCx+ziAZ1iRv7lyyywMCT84kHvjBOOCLLuRAcG9vMfyMTV+
+# bvTRmzlB49Uo69ChkR9P+Sb62ROr1BNoZxSYBm6PK+CoEzvK7eHTgdmrXp44YbDH
+# Uk/M66Gl3Dy3srgRKvjDybsoWd2lsSqEn/M+uqy8nbB/qooeFd5WaXYqvJzZ+bt8
+# 7ThoK6MZSBxXo7JH0U2eGEfqGs2PGVXbCehckhww0eUIbcmoOuECnZl4nEmThA97
+# wEtv1izOv0Ji0NL6YQaJ4+AY2Nd9q/+uxezzJi4R7vEwHxIROGEiI58vo8bhGqVK
+# GW2yp4I62/L95Bk82vMZdBe7dzegoYIDJjCCAyIGCSqGSIb3DQEJBjGCAxMwggMP
 # AgEBMH0waTELMAkGA1UEBhMCVVMxFzAVBgNVBAoTDkRpZ2lDZXJ0LCBJbmMuMUEw
 # PwYDVQQDEzhEaWdpQ2VydCBUcnVzdGVkIEc0IFRpbWVTdGFtcGluZyBSU0E0MDk2
 # IFNIQTI1NiAyMDI1IENBMQIQCE/cM09+RU7bww+P+ZIYNTANBglghkgBZQMEAgEF
 # AKBpMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI2
-# MTEyMDIwNTQ0NFowLwYJKoZIhvcNAQkEMSIEIC9h/YK8HNY3727n8OxVyb+sPq3g
-# S5GfDicgaQEvCB1SMA0GCSqGSIb3DQEBAQUABIICAEpB8UX/2SZp0EXqrQ0N/ekY
-# Km23PNmq+oPUig+jopi/LaWoDaoN3m0lyNUfgCPN9BNXsNFnK1G4S9QxeOryHRbY
-# UhOxEyPFCHSyOX0NVrk3yaYkMLXw5bwn//TaDsP26XNJSqPcnw1G81sSP1pEpTJp
-# B4nF5BcsiKtMzKI8y0gtFfCo/6ODWKZBGdrupelT1ST5P2dMzyIzWX+g8Td1y7JY
-# ExnizvAB+Uwrppz9lP8vLqqnBsyDSs2whkqaHkkrhQFd0TiQOUmV5apnkjiEazBD
-# kxkGzqw5luDPx07LezJBvSqrqC746i1IRjSVUYxZ/i9yRhcRdMpAjrVD3sfBnjXI
-# ta3A3BKiHjUlsSQ655f+V2At+Auwc8slhcHDtRPktFA/sj2vaZlo6OXlSuE3ts2M
-# +eutJHwEv403VzdY4N5nc+RBg+DxkME9UdQbQl7rZ8WlI1NAP8zKG1Qd6WqAmpiT
-# BtLaUCOTxJ10OahtoMA2RcphB1PK9cID02R0RmnfC2xvVWeweEAMQwfyZqEQyiKn
-# y+3oqotSX5oKZkQuVJE9kCgCyfk7XN2fuhxoh7h9+i54pEl2Mx0mXzvZVAYtTjT0
-# z8ndVf0dB+e9l0P8Zvscyrb/NbdCcOVu7CrPx7/ER5TER24SYSkwGWMxKyXG6djB
-# DLwXZGU2qoNCT/t6WSg8
+# MTIxNTA0MDczMVowLwYJKoZIhvcNAQkEMSIEIEu9uQUOB+4GUC3Uc1gXt2BfVwkx
+# /MGSaXfjMlN/j08aMA0GCSqGSIb3DQEBAQUABIICAIrmPbHLVBA2EOCbCix0+9u6
+# wlZZBL/Oy+VpRBXWWUYy09u3cvxoBTBDnOrbCsSSsStYg3P8bhGzmILOrCLoAURp
+# 45PgYKIgTr0SRhhTeHnQguUhPn/F1Lhtpm5OnFegJsudFQoWCPWmuxLqXWSmyFsV
+# In2mlfYTg6ohNdOk4WnqifXth9GM7HXqHxhV/yA6spjWMPmagORJv/sVgpFcdShP
+# GGo8xCTJd6eaIPbXMWOu19y2BAK0/7Pe/BCyi6vp+4Rnk/CNSTMSNFpFKUp6AdCE
+# HOIHtAIyMYnMj5qNk4W+6EPfIN0Q0Ff8Idl53ZcHAcdstrcQ0WaO64FtFvZfgd6K
+# ZAbvaP1lfC+JJFPMQuQbF08Qczcjpf+PXpoTsUeMCfjmJuRBKKfJyJ4LSltXfAeU
+# qW9HEZDE6e8DEjPKEKY64OkzBnkDGjM4zvbIYEex563ZWBdN9BXzIJmUBMsZBq+S
+# SdHW/aNC44I/+L9+Nw7o7Z+mLMnwRCN8FvFeSdbEiM6bgXN2xj1SvagXO/WFcuHy
+# ghgmjCEgbEXH621bF9mZIvWhIU8HBODpC/bhmtk+HXo2T2jYSo+v/yDUXOvH3TF9
+# LLRFfn9IoGy/ENPp/vSONWBoN8OYYnCtwRTm1LzyatmE0P7bn3dbgn49XdsWODDa
+# wHncfO8ttaTOYSm2OaKz
 # SIG # End signature block
